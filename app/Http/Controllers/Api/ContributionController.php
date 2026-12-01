@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Queries\SortQuery;
 use App\Http\Resources\ContributionResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Contribution;
@@ -14,11 +15,19 @@ class ContributionController extends Controller
     /**
      * List the contributions collected for an event.
      */
-    public function index(Event $event): JsonResponse
+    public function index(Event $event, SortQuery $sort): JsonResponse
     {
-        $contributions = $event->contributions()
-            ->orderByDesc('received_on')
-            ->paginate(30);
+        $query = $event->contributions();
+
+        $sort->apply($query, [
+            'contributor_name',
+            'amount',
+            'method',
+            'received_on',
+            'created_at',
+        ], ['received_on' => 'desc']);
+
+        $contributions = $query->paginate(30);
 
         return ApiResponse::paginated(
             $contributions,

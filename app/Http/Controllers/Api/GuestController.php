@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Queries\SortQuery;
 use App\Http\Resources\GuestResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
@@ -14,9 +15,20 @@ class GuestController extends Controller
     /**
      * List the guest list for an event.
      */
-    public function index(Event $event): JsonResponse
+    public function index(Event $event, SortQuery $sort): JsonResponse
     {
-        $guests = $event->guests()->orderBy('name')->paginate(30);
+        $query = $event->guests();
+
+        $sort->apply($query, [
+            'name',
+            'email',
+            'rsvp_status',
+            'party_size',
+            'responded_at',
+            'created_at',
+        ], ['name' => 'asc']);
+
+        $guests = $query->paginate(30);
 
         return ApiResponse::paginated(
             $guests,

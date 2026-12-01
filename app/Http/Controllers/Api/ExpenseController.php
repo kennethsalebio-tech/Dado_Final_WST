@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Queries\SortQuery;
 use App\Http\Resources\ExpenseResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
@@ -14,12 +15,19 @@ class ExpenseController extends Controller
     /**
      * List the expenses recorded for an event.
      */
-    public function index(Event $event): JsonResponse
+    public function index(Event $event, SortQuery $sort): JsonResponse
     {
-        $expenses = $event->expenses()
-            ->with('user')
-            ->orderByDesc('incurred_on')
-            ->paginate(30);
+        $query = $event->expenses()->with('user');
+
+        $sort->apply($query, [
+            'category',
+            'description',
+            'amount',
+            'incurred_on',
+            'created_at',
+        ], ['incurred_on' => 'desc']);
+
+        $expenses = $query->paginate(30);
 
         return ApiResponse::paginated(
             $expenses,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Queries\EventFilter;
+use App\Http\Queries\SortQuery;
 use App\Http\Resources\EventResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
@@ -29,7 +30,7 @@ class EventController extends Controller
     /**
      * List every event.
      */
-    public function index(Request $request, EventFilter $filter): JsonResponse
+    public function index(Request $request, EventFilter $filter, SortQuery $sort): JsonResponse
     {
         $includes = $this->parseIncludes($request);
 
@@ -37,8 +38,16 @@ class EventController extends Controller
             ->with(['user', ...$this->relationsFor($includes)]);
 
         $filter->apply($query);
+        $sort->apply($query, [
+            'name',
+            'location',
+            'starts_at',
+            'status',
+            'budget',
+            'created_at',
+        ], ['starts_at' => 'asc']);
 
-        $events = $query->orderBy('starts_at')->paginate(15);
+        $events = $query->paginate(15);
 
         return ApiResponse::paginated(
             $events,
