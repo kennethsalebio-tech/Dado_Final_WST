@@ -7,16 +7,33 @@ use App\Http\Resources\EventResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class EventController extends Controller
 {
     /**
+     * Relations a client may request through the include parameter.
+     *
+     * @var list<string>
+     */
+    private const ALLOWED_INCLUDES = [
+        'organizer',
+        'guests',
+        'expenses',
+        'contributions',
+        'finance',
+    ];
+
+    /**
      * List every event.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $includes = $this->parseIncludes($request);
+
         $events = Event::query()
-            ->with('user')
+            ->with(['user', ...$this->relationsFor($includes)])
             ->orderBy('starts_at')
             ->paginate(15);
 
@@ -35,10 +52,58 @@ class EventController extends Controller
     /**
      * Show a single event.
      */
-    public function show(Event $event): JsonResponse
+    public function show(Request $request, Event $event): JsonResponse
     {
-        $event->load('user');
+        $event->load(['user', ...$this->relationsFor($this->parseIncludes($request))]);
 
         return ApiResponse::success(new EventResource($event), 'Event retrieved.');
+    }
+
+    /**
+     * Validate and normalise the requested includes.
+     *
+     * @return list<string>
+     */
+    private function parseIncludes(Request $request): array
+    {
+        $includes = collect(explode(',', (string) $request->query('include')))
+            ->map(fn (string $include) => trim($include))
+            ->filter()
+            ->unique()
+            ->values();
+
+        $unknown = $includes->diff(self::ALLOWED_INCLUDES);
+
+        if ($unknown->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'include' => 'Unknown include(s): '.$unknown->implode(', ').'.',
+            ]);
+        }
+
+        return $includes->all();
+    }
+
+    /**
+     * Map requested includes to eager loads.
+     *
+     * @param  list<string>  $includes
+     * @return list<string>
+     */
+    private function relationsFor(array $includes): array
+    {
+        $relations = array_values(array_intersect(
+            $includes,
+            ['guests', 'expenses', 'contributions'],
+        ));
+
+        if (in_array('finance', $includes, true)) {
+            $relations = array_values(array_unique([
+                ...$relations,
+                'expenses',
+                'contributions',
+            ]));
+        }
+
+        return $relations;
     }
 }

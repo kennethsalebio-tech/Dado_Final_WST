@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Contribution;
 use App\Models\Event;
+use App\Models\Expense;
+use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -21,9 +24,15 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        Event::factory()
+        $events = Event::factory()
             ->count(3)
             ->for($organizer)
             ->create();
+
+        $events->each(function (Event $event) use ($organizer) {
+            Guest::factory()->count(8)->for($event)->create();
+            Expense::factory()->count(4)->for($event)->for($organizer)->create();
+            Contribution::factory()->count(3)->for($event)->create();
+        });
     }
 }
