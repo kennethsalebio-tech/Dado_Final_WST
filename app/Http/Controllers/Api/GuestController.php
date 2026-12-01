@@ -6,6 +6,7 @@ use App\Enums\RsvpStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Queries\SortQuery;
 use App\Http\Requests\StoreGuestRequest;
+use App\Http\Requests\UpdateGuestRequest;
 use App\Http\Resources\GuestResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
@@ -59,6 +60,28 @@ class GuestController extends Controller
         $guest = $event->guests()->create($data);
 
         return ApiResponse::success(new GuestResource($guest), 'Guest created.', 201);
+    }
+
+    /**
+     * Replace a guest's mutable fields.
+     */
+    public function update(UpdateGuestRequest $request, Event $event, Guest $guest): JsonResponse
+    {
+        $this->ensureOwnedBy($event, $request);
+
+        $data = $request->validated();
+
+        if (
+            isset($data['rsvp_status'])
+            && $data['rsvp_status'] !== RsvpStatus::Invited->value
+            && empty($data['responded_at'])
+        ) {
+            $data['responded_at'] = now();
+        }
+
+        $guest->update($data);
+
+        return ApiResponse::success(new GuestResource($guest), 'Guest updated.');
     }
 
     /**

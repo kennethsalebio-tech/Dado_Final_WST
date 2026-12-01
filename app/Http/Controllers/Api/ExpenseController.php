@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Queries\SortQuery;
 use App\Http\Requests\StoreExpenseRequest;
+use App\Http\Requests\UpdateExpenseRequest;
 use App\Http\Resources\ExpenseResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
@@ -53,6 +54,19 @@ class ExpenseController extends Controller
         $expense->load('user');
 
         return ApiResponse::success(new ExpenseResource($expense), 'Expense recorded.', 201);
+    }
+
+    /**
+     * Replace an expense's mutable fields.
+     */
+    public function update(UpdateExpenseRequest $request, Event $event, Expense $expense): JsonResponse
+    {
+        $this->ensureOwnedBy($event, $request);
+
+        $expense->update($request->validated());
+        $expense->load('user');
+
+        return ApiResponse::success(new ExpenseResource($expense), 'Expense updated.');
     }
 
     /**

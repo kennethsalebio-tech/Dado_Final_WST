@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Queries\EventFilter;
 use App\Http\Queries\SortQuery;
 use App\Http\Requests\StoreEventRequest;
+use App\Http\Requests\UpdateEventRequest;
 use App\Http\Resources\EventResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
@@ -70,6 +71,19 @@ class EventController extends Controller
         $event->load('user');
 
         return ApiResponse::success(new EventResource($event), 'Event created.', 201);
+    }
+
+    /**
+     * Replace an event's mutable fields.
+     */
+    public function update(UpdateEventRequest $request, Event $event): JsonResponse
+    {
+        abort_unless($event->user_id === $request->user()->id, 403);
+
+        $event->update($request->validated());
+        $event->load('user');
+
+        return ApiResponse::success(new EventResource($event), 'Event updated.');
     }
 
     /**

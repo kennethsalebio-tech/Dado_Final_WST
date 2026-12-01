@@ -28,16 +28,30 @@ Route::prefix(config('api.version'))->group(function () {
         Route::apiResource('events', EventController::class)
             ->only(['index', 'show', 'store', 'destroy']);
 
+        Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
+
         Route::apiResource('events.guests', GuestController::class)
             ->only(['index', 'show', 'store', 'destroy'])
             ->scoped();
+
+        Route::put('/events/{event}/guests/{guest}', [GuestController::class, 'update'])
+            ->name('events.guests.update')
+            ->scopeBindings();
 
         Route::apiResource('events.expenses', ExpenseController::class)
             ->only(['index', 'show', 'store', 'destroy'])
             ->scoped();
 
+        Route::put('/events/{event}/expenses/{expense}', [ExpenseController::class, 'update'])
+            ->name('events.expenses.update')
+            ->scopeBindings();
+
         Route::apiResource('events.contributions', ContributionController::class)
             ->only(['index', 'show', 'store', 'destroy'])
             ->scoped();
+
+        Route::put('/events/{event}/contributions/{contribution}', [ContributionController::class, 'update'])
+            ->name('events.contributions.update')
+            ->scopeBindings();
     });
 });

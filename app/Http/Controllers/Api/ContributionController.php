@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Queries\SortQuery;
 use App\Http\Requests\StoreContributionRequest;
+use App\Http\Requests\UpdateContributionRequest;
 use App\Http\Resources\ContributionResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Contribution;
@@ -49,6 +50,19 @@ class ContributionController extends Controller
         $contribution->load('guest');
 
         return ApiResponse::success(new ContributionResource($contribution), 'Contribution recorded.', 201);
+    }
+
+    /**
+     * Replace a contribution's mutable fields.
+     */
+    public function update(UpdateContributionRequest $request, Event $event, Contribution $contribution): JsonResponse
+    {
+        $this->ensureOwnedBy($event, $request);
+
+        $contribution->update($request->validated());
+        $contribution->load('guest');
+
+        return ApiResponse::success(new ContributionResource($contribution), 'Contribution updated.');
     }
 
     /**
