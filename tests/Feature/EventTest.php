@@ -23,7 +23,7 @@ class EventTest extends TestCase
             'starts_at' => now()->addWeek(),
         ]);
 
-        $response = $this->getJson('/api/events');
+        $response = $this->getJson('/api/v1/events');
 
         $response->assertOk()
             ->assertJsonPath('success', true)
@@ -37,7 +37,7 @@ class EventTest extends TestCase
     {
         $event = Event::factory()->create();
 
-        $this->getJson("/api/events/{$event->id}")
+        $this->getJson("/api/v1/events/{$event->id}")
             ->assertOk()
             ->assertJsonPath('data.id', $event->id)
             ->assertJsonPath('data.name', $event->name);
@@ -45,6 +45,6 @@ class EventTest extends TestCase
 
     public function test_a_missing_event_returns_not_found(): void
     {
-        $this->getJson('/api/events/999')->assertNotFound();
+        $this->getJson('/api/v1/events/999')->assertNotFound();
     }
 }
