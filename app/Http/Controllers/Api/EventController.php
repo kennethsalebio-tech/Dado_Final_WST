@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Queries\EventFilter;
 use App\Http\Resources\EventResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
@@ -28,14 +29,16 @@ class EventController extends Controller
     /**
      * List every event.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, EventFilter $filter): JsonResponse
     {
         $includes = $this->parseIncludes($request);
 
-        $events = Event::query()
-            ->with(['user', ...$this->relationsFor($includes)])
-            ->orderBy('starts_at')
-            ->paginate(15);
+        $query = Event::query()
+            ->with(['user', ...$this->relationsFor($includes)]);
+
+        $filter->apply($query);
+
+        $events = $query->orderBy('starts_at')->paginate(15);
 
         return ApiResponse::success(
             EventResource::collection($events->getCollection()),
