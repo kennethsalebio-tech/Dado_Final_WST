@@ -77,8 +77,25 @@ class JwtGuard implements Guard
     {
         $this->user = $user;
         $this->manuallySet = true;
+        $this->payload = (object) ['abilities' => ['*']];
 
         return $this;
+    }
+
+    /**
+     * Get the abilities granted to the current token.
+     *
+     * @return list<string>
+     */
+    public function abilities(): array
+    {
+        $this->user();
+
+        $abilities = $this->payload->abilities ?? [];
+
+        return is_array($abilities)
+            ? array_values(array_filter($abilities, 'is_string'))
+            : [];
     }
 
     /**

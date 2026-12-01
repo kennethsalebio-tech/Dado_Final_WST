@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Auth\JwtGuard;
 use App\Auth\JwtService;
+use App\Enums\TokenAbility;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Http\Responses\ApiResponse;
@@ -117,8 +118,21 @@ class AuthController extends Controller
     {
         return [
             'user' => new UserResource($user),
-            ...$this->jwt->issue($user, ['*']),
+            ...$this->jwt->issue($user, $this->abilitiesFor($user)),
         ];
+    }
+
+    /**
+     * The abilities granted to a newly issued token.
+     *
+     * @return list<string>
+     */
+    private function abilitiesFor(User $user): array
+    {
+        return array_map(
+            fn (TokenAbility $ability) => $ability->value,
+            TokenAbility::cases(),
+        );
     }
 
     private function guard(): JwtGuard
