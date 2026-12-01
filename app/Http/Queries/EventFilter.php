@@ -5,6 +5,7 @@ namespace App\Http\Queries;
 use App\Enums\EventStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -16,7 +17,7 @@ class EventFilter
     /**
      * Apply the supported query filters.
      */
-    public function apply(Builder $query): Builder
+    public function apply(Builder|Relation $query): Builder|Relation
     {
         $filters = $this->validated();
 

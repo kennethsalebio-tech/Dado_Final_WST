@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Enums\EventStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Queries\EventFilter;
+use App\Http\Queries\EventIncludes;
 use App\Http\Queries\SortQuery;
 use App\Http\Requests\StoreEventRequest;
 use App\Http\Requests\UpdateEventRequest;
@@ -13,34 +14,22 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class EventController extends Controller
 {
     /**
-     * Relations a client may request through the include parameter.
-     *
-     * @var list<string>
-     */
-    private const ALLOWED_INCLUDES = [
-        'organizer',
-        'guests',
-        'expenses',
-        'contributions',
-        'finance',
-    ];
-
-    /**
      * List every event.
      */
-    public function index(Request $request, EventFilter $filter, SortQuery $sort): JsonResponse
-    {
+    public function index(
+        Request $request,
+        EventFilter $filter,
+        SortQuery $sort,
+        EventIncludes $includes,
+    ): JsonResponse {
         $this->authorize('viewAny', Event::class);
 
-        $includes = $this->parseIncludes($request);
-
         $query = Event::query()
-            ->with(['user', ...$this->relationsFor($includes)]);
+            ->with(['user', ...$includes->relations()]);
 
         $filter->apply($query);
         $sort->apply($query, [
@@ -105,60 +94,12 @@ class EventController extends Controller
     /**
      * Show a single event.
      */
-    public function show(Request $request, Event $event): JsonResponse
+    public function show(Event $event, EventIncludes $includes): JsonResponse
     {
         $this->authorize('view', $event);
 
-        $event->load(['user', ...$this->relationsFor($this->parseIncludes($request))]);
+        $event->load(['user', ...$includes->relations()]);
 
         return ApiResponse::success(new EventResource($event), 'Event retrieved.');
-    }
-
-    /**
-     * Validate and normalise the requested includes.
-     *
-     * @return list<string>
-     */
-    private function parseIncludes(Request $request): array
-    {
-        $includes = collect(explode(',', (string) $request->query('include')))
-            ->map(fn (string $include) => trim($include))
-            ->filter()
-            ->unique()
-            ->values();
-
-        $unknown = $includes->diff(self::ALLOWED_INCLUDES);
-
-        if ($unknown->isNotEmpty()) {
-            throw ValidationException::withMessages([
-                'include' => 'Unknown include(s): '.$unknown->implode(', ').'.',
-            ]);
-        }
-
-        return $includes->all();
-    }
-
-    /**
-     * Map requested includes to eager loads.
-     *
-     * @param  list<string>  $includes
-     * @return list<string>
-     */
-    private function relationsFor(array $includes): array
-    {
-        $relations = array_values(array_intersect(
-            $includes,
-            ['guests', 'expenses', 'contributions'],
-        ));
-
-        if (in_array('finance', $includes, true)) {
-            $relations = array_values(array_unique([
-                ...$relations,
-                'expenses',
-                'contributions',
-            ]));
-        }
-
-        return $relations;
     }
 }
