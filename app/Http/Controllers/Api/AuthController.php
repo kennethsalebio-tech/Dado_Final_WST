@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Auth\JwtGuard;
 use App\Auth\JwtService;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\UserResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -65,7 +66,7 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return ApiResponse::success(
-            ['user' => $this->userData($request->user())],
+            ['user' => new UserResource($request->user())],
             'Authenticated user retrieved.',
         );
     }
@@ -88,7 +89,7 @@ class AuthController extends Controller
         $abilities = is_array($payload->abilities ?? null) ? $payload->abilities : ['*'];
 
         return ApiResponse::success([
-            'user' => $this->userData($user),
+            'user' => new UserResource($user),
             ...$this->jwt->issue($user, $abilities),
         ], 'Token refreshed.');
     }
@@ -115,23 +116,8 @@ class AuthController extends Controller
     private function tokenResponse(User $user): array
     {
         return [
-            'user' => $this->userData($user),
+            'user' => new UserResource($user),
             ...$this->jwt->issue($user, ['*']),
-        ];
-    }
-
-    /**
-     * Shape a user for the API.
-     *
-     * @return array<string, mixed>
-     */
-    private function userData(User $user): array
-    {
-        return [
-            'id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'created_at' => $user->created_at?->toIso8601String(),
         ];
     }
 

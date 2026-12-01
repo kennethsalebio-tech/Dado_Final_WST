@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\EventResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
@@ -17,10 +18,18 @@ class EventController extends Controller
         $events = Event::query()
             ->with('user')
             ->orderBy('starts_at')
-            ->get()
-            ->map(fn (Event $event) => $this->eventData($event));
+            ->paginate(15);
 
-        return ApiResponse::success($events, 'Events retrieved.');
+        return ApiResponse::success(
+            EventResource::collection($events->getCollection()),
+            'Events retrieved.',
+            meta: [
+                'current_page' => $events->currentPage(),
+                'per_page' => $events->perPage(),
+                'last_page' => $events->lastPage(),
+                'total' => $events->total(),
+            ],
+        );
     }
 
     /**
@@ -30,30 +39,6 @@ class EventController extends Controller
     {
         $event->load('user');
 
-        return ApiResponse::success($this->eventData($event), 'Event retrieved.');
-    }
-
-    /**
-     * Shape an event for the API.
-     *
-     * @return array<string, mixed>
-     */
-    private function eventData(Event $event): array
-    {
-        return [
-            'id' => $event->id,
-            'name' => $event->name,
-            'description' => $event->description,
-            'location' => $event->location,
-            'starts_at' => $event->starts_at->toIso8601String(),
-            'status' => $event->status->value,
-            'budget' => (float) $event->budget,
-            'organizer' => [
-                'id' => $event->user->id,
-                'name' => $event->user->name,
-            ],
-            'created_at' => $event->created_at->toIso8601String(),
-            'updated_at' => $event->updated_at->toIso8601String(),
-        ];
+        return ApiResponse::success(new EventResource($event), 'Event retrieved.');
     }
 }

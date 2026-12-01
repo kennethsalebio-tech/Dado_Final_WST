@@ -30,7 +30,35 @@ class EventTest extends TestCase
             ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.name', 'Sooner event')
             ->assertJsonPath('data.1.name', 'Later event')
-            ->assertJsonPath('data.0.organizer.id', $user->id);
+            ->assertJsonPath('data.0.organizer.id', $user->id)
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('meta.per_page', 15);
+    }
+
+    public function test_event_payloads_have_a_stable_shape(): void
+    {
+        $event = Event::factory()->create();
+
+        $this->actingAs($event->user, 'jwt')
+            ->getJson("/api/v1/events/{$event->id}")
+            ->assertOk()
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'data' => [
+                    'id',
+                    'name',
+                    'description',
+                    'location',
+                    'starts_at',
+                    'status',
+                    'budget',
+                    'organizer' => ['id', 'name', 'email'],
+                    'created_at',
+                    'updated_at',
+                ],
+            ])
+            ->assertJsonMissingPath('data.organizer.password');
     }
 
     public function test_a_single_event_can_be_shown(): void
