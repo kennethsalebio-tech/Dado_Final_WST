@@ -56,6 +56,18 @@ class ExpenseController extends Controller
     }
 
     /**
+     * Remove an expense from the event.
+     */
+    public function destroy(Request $request, Event $event, Expense $expense): JsonResponse
+    {
+        $this->ensureOwnedBy($event, $request);
+
+        $expense->delete();
+
+        return ApiResponse::success(null, 'Expense deleted.');
+    }
+
+    /**
      * Show a single expense for an event.
      */
     public function show(Event $event, Expense $expense): JsonResponse

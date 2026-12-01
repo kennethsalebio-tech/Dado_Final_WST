@@ -52,6 +52,18 @@ class ContributionController extends Controller
     }
 
     /**
+     * Remove a contribution from the event.
+     */
+    public function destroy(Request $request, Event $event, Contribution $contribution): JsonResponse
+    {
+        $this->ensureOwnedBy($event, $request);
+
+        $contribution->delete();
+
+        return ApiResponse::success(null, 'Contribution deleted.');
+    }
+
+    /**
      * Show a single contribution for an event.
      */
     public function show(Event $event, Contribution $contribution): JsonResponse

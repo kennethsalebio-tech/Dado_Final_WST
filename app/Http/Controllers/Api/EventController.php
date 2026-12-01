@@ -73,6 +73,18 @@ class EventController extends Controller
     }
 
     /**
+     * Delete an event and everything that belongs to it.
+     */
+    public function destroy(Request $request, Event $event): JsonResponse
+    {
+        abort_unless($event->user_id === $request->user()->id, 403);
+
+        $event->delete();
+
+        return ApiResponse::success(null, 'Event deleted.');
+    }
+
+    /**
      * Show a single event.
      */
     public function show(Request $request, Event $event): JsonResponse

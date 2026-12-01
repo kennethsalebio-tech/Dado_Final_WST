@@ -25,18 +25,19 @@ Route::prefix(config('api.version'))->group(function () {
         Route::post('/auth/refresh', [AuthController::class, 'refresh'])->name('auth.refresh');
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
-        Route::apiResource('events', EventController::class)->only(['index', 'show', 'store']);
+        Route::apiResource('events', EventController::class)
+            ->only(['index', 'show', 'store', 'destroy']);
 
         Route::apiResource('events.guests', GuestController::class)
-            ->only(['index', 'show', 'store'])
+            ->only(['index', 'show', 'store', 'destroy'])
             ->scoped();
 
         Route::apiResource('events.expenses', ExpenseController::class)
-            ->only(['index', 'show', 'store'])
+            ->only(['index', 'show', 'store', 'destroy'])
             ->scoped();
 
         Route::apiResource('events.contributions', ContributionController::class)
-            ->only(['index', 'show', 'store'])
+            ->only(['index', 'show', 'store', 'destroy'])
             ->scoped();
     });
 });

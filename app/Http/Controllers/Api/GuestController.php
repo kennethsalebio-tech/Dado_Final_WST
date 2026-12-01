@@ -62,6 +62,18 @@ class GuestController extends Controller
     }
 
     /**
+     * Remove a guest from the event.
+     */
+    public function destroy(Request $request, Event $event, Guest $guest): JsonResponse
+    {
+        $this->ensureOwnedBy($event, $request);
+
+        $guest->delete();
+
+        return ApiResponse::success(null, 'Guest deleted.');
+    }
+
+    /**
      * Show a guest from an event's guest list.
      */
     public function show(Event $event, Guest $guest): JsonResponse
