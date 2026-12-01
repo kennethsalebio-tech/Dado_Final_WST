@@ -35,6 +35,8 @@ class EventController extends Controller
      */
     public function index(Request $request, EventFilter $filter, SortQuery $sort): JsonResponse
     {
+        $this->authorize('viewAny', Event::class);
+
         $includes = $this->parseIncludes($request);
 
         $query = Event::query()
@@ -64,6 +66,8 @@ class EventController extends Controller
      */
     public function store(StoreEventRequest $request): JsonResponse
     {
+        $this->authorize('create', Event::class);
+
         $data = $request->validated();
         $data['status'] ??= EventStatus::Draft->value;
 
@@ -78,7 +82,7 @@ class EventController extends Controller
      */
     public function update(UpdateEventRequest $request, Event $event): JsonResponse
     {
-        abort_unless($event->user_id === $request->user()->id, 403);
+        $this->authorize('update', $event);
 
         $event->update($request->validated());
         $event->load('user');
@@ -89,9 +93,9 @@ class EventController extends Controller
     /**
      * Delete an event and everything that belongs to it.
      */
-    public function destroy(Request $request, Event $event): JsonResponse
+    public function destroy(Event $event): JsonResponse
     {
-        abort_unless($event->user_id === $request->user()->id, 403);
+        $this->authorize('delete', $event);
 
         $event->delete();
 
@@ -103,6 +107,8 @@ class EventController extends Controller
      */
     public function show(Request $request, Event $event): JsonResponse
     {
+        $this->authorize('view', $event);
+
         $event->load(['user', ...$this->relationsFor($this->parseIncludes($request))]);
 
         return ApiResponse::success(new EventResource($event), 'Event retrieved.');

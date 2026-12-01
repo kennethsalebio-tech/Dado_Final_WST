@@ -11,7 +11,6 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use App\Models\Expense;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
 {
@@ -20,6 +19,8 @@ class ExpenseController extends Controller
      */
     public function index(Event $event, SortQuery $sort): JsonResponse
     {
+        $this->authorize('viewAny', [Expense::class, $event]);
+
         $query = $event->expenses()->with('user');
 
         $sort->apply($query, [
@@ -44,7 +45,7 @@ class ExpenseController extends Controller
      */
     public function store(StoreExpenseRequest $request, Event $event): JsonResponse
     {
-        $this->ensureOwnedBy($event, $request);
+        $this->authorize('create', [Expense::class, $event]);
 
         $expense = $event->expenses()->create([
             ...$request->validated(),
@@ -61,7 +62,7 @@ class ExpenseController extends Controller
      */
     public function update(UpdateExpenseRequest $request, Event $event, Expense $expense): JsonResponse
     {
-        $this->ensureOwnedBy($event, $request);
+        $this->authorize('update', [$expense, $event]);
 
         $expense->update($request->validated());
         $expense->load('user');
@@ -72,9 +73,9 @@ class ExpenseController extends Controller
     /**
      * Remove an expense from the event.
      */
-    public function destroy(Request $request, Event $event, Expense $expense): JsonResponse
+    public function destroy(Event $event, Expense $expense): JsonResponse
     {
-        $this->ensureOwnedBy($event, $request);
+        $this->authorize('delete', [$expense, $event]);
 
         $expense->delete();
 
@@ -86,13 +87,10 @@ class ExpenseController extends Controller
      */
     public function show(Event $event, Expense $expense): JsonResponse
     {
+        $this->authorize('view', [$expense, $event]);
+
         $expense->load('user');
 
         return ApiResponse::success(new ExpenseResource($expense), 'Expense retrieved.');
-    }
-
-    private function ensureOwnedBy(Event $event, Request $request): void
-    {
-        abort_unless($event->user_id === $request->user()->id, 403);
     }
 }

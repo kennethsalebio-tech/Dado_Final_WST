@@ -11,7 +11,6 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Contribution;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class ContributionController extends Controller
 {
@@ -20,6 +19,8 @@ class ContributionController extends Controller
      */
     public function index(Event $event, SortQuery $sort): JsonResponse
     {
+        $this->authorize('viewAny', [Contribution::class, $event]);
+
         $query = $event->contributions();
 
         $sort->apply($query, [
@@ -44,7 +45,7 @@ class ContributionController extends Controller
      */
     public function store(StoreContributionRequest $request, Event $event): JsonResponse
     {
-        $this->ensureOwnedBy($event, $request);
+        $this->authorize('create', [Contribution::class, $event]);
 
         $contribution = $event->contributions()->create($request->validated());
         $contribution->load('guest');
@@ -57,7 +58,7 @@ class ContributionController extends Controller
      */
     public function update(UpdateContributionRequest $request, Event $event, Contribution $contribution): JsonResponse
     {
-        $this->ensureOwnedBy($event, $request);
+        $this->authorize('update', [$contribution, $event]);
 
         $contribution->update($request->validated());
         $contribution->load('guest');
@@ -68,9 +69,9 @@ class ContributionController extends Controller
     /**
      * Remove a contribution from the event.
      */
-    public function destroy(Request $request, Event $event, Contribution $contribution): JsonResponse
+    public function destroy(Event $event, Contribution $contribution): JsonResponse
     {
-        $this->ensureOwnedBy($event, $request);
+        $this->authorize('delete', [$contribution, $event]);
 
         $contribution->delete();
 
@@ -82,13 +83,10 @@ class ContributionController extends Controller
      */
     public function show(Event $event, Contribution $contribution): JsonResponse
     {
+        $this->authorize('view', [$contribution, $event]);
+
         $contribution->load('guest');
 
         return ApiResponse::success(new ContributionResource($contribution), 'Contribution retrieved.');
-    }
-
-    private function ensureOwnedBy(Event $event, Request $request): void
-    {
-        abort_unless($event->user_id === $request->user()->id, 403);
     }
 }

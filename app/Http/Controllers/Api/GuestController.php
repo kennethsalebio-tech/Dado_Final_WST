@@ -12,7 +12,6 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use App\Models\Guest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class GuestController extends Controller
 {
@@ -21,6 +20,8 @@ class GuestController extends Controller
      */
     public function index(Event $event, SortQuery $sort): JsonResponse
     {
+        $this->authorize('viewAny', [Guest::class, $event]);
+
         $query = $event->guests();
 
         $sort->apply($query, [
@@ -46,7 +47,7 @@ class GuestController extends Controller
      */
     public function store(StoreGuestRequest $request, Event $event): JsonResponse
     {
-        $this->ensureOwnedBy($event, $request);
+        $this->authorize('create', [Guest::class, $event]);
 
         $data = $request->validated();
 
@@ -67,7 +68,7 @@ class GuestController extends Controller
      */
     public function update(UpdateGuestRequest $request, Event $event, Guest $guest): JsonResponse
     {
-        $this->ensureOwnedBy($event, $request);
+        $this->authorize('update', [$guest, $event]);
 
         $data = $request->validated();
 
@@ -87,9 +88,9 @@ class GuestController extends Controller
     /**
      * Remove a guest from the event.
      */
-    public function destroy(Request $request, Event $event, Guest $guest): JsonResponse
+    public function destroy(Event $event, Guest $guest): JsonResponse
     {
-        $this->ensureOwnedBy($event, $request);
+        $this->authorize('delete', [$guest, $event]);
 
         $guest->delete();
 
@@ -101,11 +102,8 @@ class GuestController extends Controller
      */
     public function show(Event $event, Guest $guest): JsonResponse
     {
-        return ApiResponse::success(new GuestResource($guest), 'Guest retrieved.');
-    }
+        $this->authorize('view', [$guest, $event]);
 
-    private function ensureOwnedBy(Event $event, Request $request): void
-    {
-        abort_unless($event->user_id === $request->user()->id, 403);
+        return ApiResponse::success(new GuestResource($guest), 'Guest retrieved.');
     }
 }
