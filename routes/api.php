@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ContributionController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\GuestController;
+use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\UserEventController;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,10 @@ Route::prefix(config('api.version'))->group(function () {
             Route::get('/users/{user}/events/{event}', [UserEventController::class, 'show'])
                 ->name('users.events.show')
                 ->scopeBindings();
+        });
+
+        Route::middleware('abilities:users:manage')->group(function () {
+            Route::apiResource('users', UserController::class);
         });
 
         Route::post('/events', [EventController::class, 'store'])
