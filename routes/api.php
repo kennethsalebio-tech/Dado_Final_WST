@@ -29,6 +29,7 @@ Route::prefix(config('api.version'))->group(function () {
             ->only(['index', 'show', 'store', 'destroy']);
 
         Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
+        Route::patch('/events/{event}', [EventController::class, 'update'])->name('events.patch');
 
         Route::apiResource('events.guests', GuestController::class)
             ->only(['index', 'show', 'store', 'destroy'])
@@ -36,6 +37,9 @@ Route::prefix(config('api.version'))->group(function () {
 
         Route::put('/events/{event}/guests/{guest}', [GuestController::class, 'update'])
             ->name('events.guests.update')
+            ->scopeBindings();
+        Route::patch('/events/{event}/guests/{guest}', [GuestController::class, 'update'])
+            ->name('events.guests.patch')
             ->scopeBindings();
 
         Route::apiResource('events.expenses', ExpenseController::class)
@@ -45,6 +49,9 @@ Route::prefix(config('api.version'))->group(function () {
         Route::put('/events/{event}/expenses/{expense}', [ExpenseController::class, 'update'])
             ->name('events.expenses.update')
             ->scopeBindings();
+        Route::patch('/events/{event}/expenses/{expense}', [ExpenseController::class, 'update'])
+            ->name('events.expenses.patch')
+            ->scopeBindings();
 
         Route::apiResource('events.contributions', ContributionController::class)
             ->only(['index', 'show', 'store', 'destroy'])
@@ -52,6 +59,9 @@ Route::prefix(config('api.version'))->group(function () {
 
         Route::put('/events/{event}/contributions/{contribution}', [ContributionController::class, 'update'])
             ->name('events.contributions.update')
+            ->scopeBindings();
+        Route::patch('/events/{event}/contributions/{contribution}', [ContributionController::class, 'update'])
+            ->name('events.contributions.patch')
             ->scopeBindings();
     });
 });
