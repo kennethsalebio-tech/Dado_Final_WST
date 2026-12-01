@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\Event;
 use App\Models\Expense;
 use App\Models\User;
@@ -29,7 +30,7 @@ class ExpensePolicy
      */
     public function create(User $user, Event $event): bool
     {
-        return $event->user_id === $user->id;
+        return $this->canManage($user, $event);
     }
 
     /**
@@ -37,7 +38,7 @@ class ExpensePolicy
      */
     public function update(User $user, Expense $expense, Event $event): bool
     {
-        return $expense->event_id === $event->id && $event->user_id === $user->id;
+        return $expense->event_id === $event->id && $this->canManage($user, $event);
     }
 
     /**
@@ -45,6 +46,13 @@ class ExpensePolicy
      */
     public function delete(User $user, Expense $expense, Event $event): bool
     {
-        return $expense->event_id === $event->id && $event->user_id === $user->id;
+        return $expense->event_id === $event->id && $this->canManage($user, $event);
+    }
+
+    private function canManage(User $user, Event $event): bool
+    {
+        return $user->role === UserRole::Admin
+            || $user->role === UserRole::Staff
+            || $event->user_id === $user->id;
     }
 }

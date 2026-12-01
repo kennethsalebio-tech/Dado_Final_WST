@@ -16,6 +16,16 @@ class Guest extends Model
     use HasFactory;
 
     /**
+     * Default attribute values for a new guest.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'rsvp_status' => 'invited',
+        'party_size' => 1,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

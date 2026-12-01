@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\Event;
 use App\Models\User;
 
@@ -28,7 +29,7 @@ class EventPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        return in_array($user->role, [UserRole::Admin, UserRole::Organizer], true);
     }
 
     /**
@@ -36,7 +37,7 @@ class EventPolicy
      */
     public function update(User $user, Event $event): bool
     {
-        return $event->user_id === $user->id;
+        return $user->role === UserRole::Admin || $event->user_id === $user->id;
     }
 
     /**
@@ -44,6 +45,6 @@ class EventPolicy
      */
     public function delete(User $user, Event $event): bool
     {
-        return $event->user_id === $user->id;
+        return $user->role === UserRole::Admin || $event->user_id === $user->id;
     }
 }

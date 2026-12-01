@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Auth\JwtGuard;
 use App\Auth\JwtService;
-use App\Enums\TokenAbility;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Http\Responses\ApiResponse;
@@ -28,6 +28,8 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
+
+        $data['role'] = UserRole::Viewer->value;
 
         $user = User::create($data);
 
@@ -87,11 +89,9 @@ class AuthController extends Controller
 
         $this->jwt->revoke($payload);
 
-        $abilities = is_array($payload->abilities ?? null) ? $payload->abilities : ['*'];
-
         return ApiResponse::success([
             'user' => new UserResource($user),
-            ...$this->jwt->issue($user, $abilities),
+            ...$this->jwt->issue($user, $this->abilitiesFor($user)),
         ], 'Token refreshed.');
     }
 
@@ -129,10 +129,7 @@ class AuthController extends Controller
      */
     private function abilitiesFor(User $user): array
     {
-        return array_map(
-            fn (TokenAbility $ability) => $ability->value,
-            TokenAbility::cases(),
-        );
+        return $user->role->abilities();
     }
 
     private function guard(): JwtGuard

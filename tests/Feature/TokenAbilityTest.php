@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Auth\JwtService;
+use App\Models\Event;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,6 +15,7 @@ class TokenAbilityTest extends TestCase
     public function test_a_read_only_token_cannot_write(): void
     {
         $user = User::factory()->create();
+        $event = Event::factory()->for($user)->create();
         $token = app(JwtService::class)->issue($user, ['events:read'])['access_token'];
 
         $this->withToken($token)
@@ -29,12 +31,16 @@ class TokenAbilityTest extends TestCase
             ])
             ->assertForbidden()
             ->assertJsonPath('code', 'missing_ability');
+
+        $this->withToken($token)
+            ->deleteJson("/api/v1/events/{$event->id}")
+            ->assertForbidden();
     }
 
-    public function test_a_write_token_cannot_read(): void
+    public function test_a_create_only_token_cannot_read(): void
     {
         $user = User::factory()->create();
-        $token = app(JwtService::class)->issue($user, ['events:write'])['access_token'];
+        $token = app(JwtService::class)->issue($user, ['events:create'])['access_token'];
 
         $this->withToken($token)->getJson('/api/v1/events')->assertForbidden();
     }
@@ -54,7 +60,7 @@ class TokenAbilityTest extends TestCase
         ])->assertCreated();
     }
 
-    public function test_login_issues_the_full_ability_set(): void
+    public function test_login_issues_the_full_ability_set_for_the_role(): void
     {
         $user = User::factory()->create(['password' => 'password123']);
 
@@ -66,6 +72,9 @@ class TokenAbilityTest extends TestCase
         $abilities = app(JwtService::class)->decode($token)->abilities;
 
         $this->assertContains('events:read', $abilities);
-        $this->assertContains('events:write', $abilities);
+        $this->assertContains('events:create', $abilities);
+        $this->assertContains('events:update', $abilities);
+        $this->assertContains('events:delete', $abilities);
+        $this->assertContains('guests:manage', $abilities);
     }
 }

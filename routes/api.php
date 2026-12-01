@@ -24,61 +24,85 @@ Route::prefix(config('api.version'))->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('/auth/refresh', [AuthController::class, 'refresh'])->name('auth.refresh');
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
-    });
 
-    Route::middleware(['auth:jwt', 'abilities:events:read'])->group(function () {
-        Route::apiResource('events', EventController::class)->only(['index', 'show']);
+        Route::middleware('abilities:events:read')->group(function () {
+            Route::apiResource('events', EventController::class)->only(['index', 'show']);
 
-        Route::apiResource('events.guests', GuestController::class)
-            ->only(['index', 'show'])
-            ->scoped();
+            Route::apiResource('events.guests', GuestController::class)
+                ->only(['index', 'show'])
+                ->scoped();
 
-        Route::apiResource('events.expenses', ExpenseController::class)
-            ->only(['index', 'show'])
-            ->scoped();
+            Route::apiResource('events.expenses', ExpenseController::class)
+                ->only(['index', 'show'])
+                ->scoped();
 
-        Route::apiResource('events.contributions', ContributionController::class)
-            ->only(['index', 'show'])
-            ->scoped();
-    });
+            Route::apiResource('events.contributions', ContributionController::class)
+                ->only(['index', 'show'])
+                ->scoped();
+        });
 
-    Route::middleware(['auth:jwt', 'abilities:events:write'])->group(function () {
-        Route::apiResource('events', EventController::class)->only(['store', 'destroy']);
+        Route::post('/events', [EventController::class, 'store'])
+            ->name('events.store')
+            ->middleware('abilities:events:create');
+        Route::put('/events/{event}', [EventController::class, 'update'])
+            ->name('events.update')
+            ->middleware('abilities:events:update');
+        Route::patch('/events/{event}', [EventController::class, 'update'])
+            ->name('events.patch')
+            ->middleware('abilities:events:update');
+        Route::delete('/events/{event}', [EventController::class, 'destroy'])
+            ->name('events.destroy')
+            ->middleware('abilities:events:delete');
 
-        Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
-        Route::patch('/events/{event}', [EventController::class, 'update'])->name('events.patch');
-
-        Route::apiResource('events.guests', GuestController::class)
-            ->only(['store', 'destroy'])
-            ->scoped();
-
+        Route::post('/events/{event}/guests', [GuestController::class, 'store'])
+            ->name('events.guests.store')
+            ->scopeBindings()
+            ->middleware('abilities:guests:manage');
         Route::put('/events/{event}/guests/{guest}', [GuestController::class, 'update'])
             ->name('events.guests.update')
-            ->scopeBindings();
+            ->scopeBindings()
+            ->middleware('abilities:guests:manage');
         Route::patch('/events/{event}/guests/{guest}', [GuestController::class, 'update'])
             ->name('events.guests.patch')
-            ->scopeBindings();
+            ->scopeBindings()
+            ->middleware('abilities:guests:manage');
+        Route::delete('/events/{event}/guests/{guest}', [GuestController::class, 'destroy'])
+            ->name('events.guests.destroy')
+            ->scopeBindings()
+            ->middleware('abilities:guests:manage');
 
-        Route::apiResource('events.expenses', ExpenseController::class)
-            ->only(['store', 'destroy'])
-            ->scoped();
-
+        Route::post('/events/{event}/expenses', [ExpenseController::class, 'store'])
+            ->name('events.expenses.store')
+            ->scopeBindings()
+            ->middleware('abilities:expenses:manage');
         Route::put('/events/{event}/expenses/{expense}', [ExpenseController::class, 'update'])
             ->name('events.expenses.update')
-            ->scopeBindings();
+            ->scopeBindings()
+            ->middleware('abilities:expenses:manage');
         Route::patch('/events/{event}/expenses/{expense}', [ExpenseController::class, 'update'])
             ->name('events.expenses.patch')
-            ->scopeBindings();
+            ->scopeBindings()
+            ->middleware('abilities:expenses:manage');
+        Route::delete('/events/{event}/expenses/{expense}', [ExpenseController::class, 'destroy'])
+            ->name('events.expenses.destroy')
+            ->scopeBindings()
+            ->middleware('abilities:expenses:manage');
 
-        Route::apiResource('events.contributions', ContributionController::class)
-            ->only(['store', 'destroy'])
-            ->scoped();
-
+        Route::post('/events/{event}/contributions', [ContributionController::class, 'store'])
+            ->name('events.contributions.store')
+            ->scopeBindings()
+            ->middleware('abilities:contributions:manage');
         Route::put('/events/{event}/contributions/{contribution}', [ContributionController::class, 'update'])
             ->name('events.contributions.update')
-            ->scopeBindings();
+            ->scopeBindings()
+            ->middleware('abilities:contributions:manage');
         Route::patch('/events/{event}/contributions/{contribution}', [ContributionController::class, 'update'])
             ->name('events.contributions.patch')
-            ->scopeBindings();
+            ->scopeBindings()
+            ->middleware('abilities:contributions:manage');
+        Route::delete('/events/{event}/contributions/{contribution}', [ContributionController::class, 'destroy'])
+            ->name('events.contributions.destroy')
+            ->scopeBindings()
+            ->middleware('abilities:contributions:manage');
     });
 });

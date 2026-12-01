@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\Contribution;
 use App\Models\Event;
 use App\Models\User;
@@ -29,7 +30,7 @@ class ContributionPolicy
      */
     public function create(User $user, Event $event): bool
     {
-        return $event->user_id === $user->id;
+        return $this->canManage($user, $event);
     }
 
     /**
@@ -37,7 +38,7 @@ class ContributionPolicy
      */
     public function update(User $user, Contribution $contribution, Event $event): bool
     {
-        return $contribution->event_id === $event->id && $event->user_id === $user->id;
+        return $contribution->event_id === $event->id && $this->canManage($user, $event);
     }
 
     /**
@@ -45,6 +46,13 @@ class ContributionPolicy
      */
     public function delete(User $user, Contribution $contribution, Event $event): bool
     {
-        return $contribution->event_id === $event->id && $event->user_id === $user->id;
+        return $contribution->event_id === $event->id && $this->canManage($user, $event);
+    }
+
+    private function canManage(User $user, Event $event): bool
+    {
+        return $user->role === UserRole::Admin
+            || $user->role === UserRole::Staff
+            || $event->user_id === $user->id;
     }
 }
