@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Queries\SortQuery;
 use App\Http\Queries\UserFilter;
@@ -11,6 +12,7 @@ use App\Http\Resources\UserResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -75,6 +77,10 @@ class UserController extends Controller
             unset($data['password']);
         }
 
+        if (isset($data['role']) && UserRole::from($data['role']) !== UserRole::Admin) {
+            $this->ensureAnotherAdminRemains($user);
+        }
+
         $user->update($data);
 
         return ApiResponse::success(new UserResource($user), 'User updated.');
@@ -90,5 +96,26 @@ class UserController extends Controller
         $user->delete();
 
         return ApiResponse::success(null, 'User deleted.');
+    }
+
+    /**
+     * Prevent the last administrator from losing admin access.
+     */
+    private function ensureAnotherAdminRemains(User $user): void
+    {
+        if ($user->role !== UserRole::Admin) {
+            return;
+        }
+
+        $hasAnotherAdmin = User::query()
+            ->where('role', UserRole::Admin->value)
+            ->whereKeyNot($user->id)
+            ->exists();
+
+        if (! $hasAnotherAdmin) {
+            throw ValidationException::withMessages([
+                'role' => 'At least one administrator must remain.',
+            ]);
+        }
     }
 }

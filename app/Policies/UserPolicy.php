@@ -44,6 +44,6 @@ class UserPolicy
      */
     public function delete(User $user, User $account): bool
     {
-        return $user->role === UserRole::Admin;
+        return $user->role === UserRole::Admin && $user->id !== $account->id;
     }
 }
