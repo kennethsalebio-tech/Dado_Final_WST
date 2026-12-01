@@ -13,7 +13,9 @@ use App\Http\Responses\ApiResponse;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
+use Knuckles\Scribe\Attributes\Group;
 
+#[Group('Users', 'Administrator-only account management and role assignment.')]
 class UserController extends Controller
 {
     /**

@@ -13,7 +13,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Knuckles\Scribe\Attributes\Group;
 
+#[Group('Authentication', 'Register an account, sign in, inspect the current user, and manage tokens.')]
 class AuthController extends Controller
 {
     public function __construct(private readonly JwtService $jwt) {}

@@ -11,7 +11,9 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Contribution;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
+use Knuckles\Scribe\Attributes\Group;
 
+#[Group('Contributions', 'Record and review money collected for an event.')]
 class ContributionController extends Controller
 {
     /**

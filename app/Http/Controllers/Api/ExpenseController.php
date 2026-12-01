@@ -11,7 +11,9 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use App\Models\Expense;
 use Illuminate\Http\JsonResponse;
+use Knuckles\Scribe\Attributes\Group;
 
+#[Group('Expenses', 'Record and review what an event has spent.')]
 class ExpenseController extends Controller
 {
     /**

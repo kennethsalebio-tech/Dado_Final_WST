@@ -12,7 +12,9 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use App\Models\Guest;
 use Illuminate\Http\JsonResponse;
+use Knuckles\Scribe\Attributes\Group;
 
+#[Group('Guests', 'Manage the guest list and RSVP status for an event.')]
 class GuestController extends Controller
 {
     /**

@@ -1,0 +1,1107 @@
+openapi: 3.0.3
+info:
+  title: 'RSVP Finance API Documentation'
+  description: 'Plan RSVP events, track guests, and keep every event budget, expense, and contribution in one API.'
+  version: 1.0.0
+servers:
+  -
+    url: 'http://localhost:8000/api/v1'
+tags:
+  -
+    name: Authentication
+    description: 'Register an account, sign in, inspect the current user, and manage tokens.'
+  -
+    name: Events
+    description: 'Create and browse RSVP events, budgets, and finance summaries.'
+  -
+    name: Guests
+    description: 'Manage the guest list and RSVP status for an event.'
+  -
+    name: Expenses
+    description: 'Record and review what an event has spent.'
+  -
+    name: Contributions
+    description: 'Record and review money collected for an event.'
+  -
+    name: Users
+    description: 'Administrator-only account management and role assignment.'
+  -
+    name: Endpoints
+    description: ''
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'Call `POST /auth/login` with your email and password, then send the token as `Authorization: Bearer <token>`. Tokens can be refreshed at `POST /auth/refresh`.'
+security:
+  -
+    default: []
+paths:
+  /api/v1/auth/register:
+    post:
+      summary: 'Register a new account and return an access token.'
+      operationId: registerANewAccountAndReturnAnAccessToken
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                password:
+                  type: string
+                  description: ''
+                  example: architecto
+              required:
+                - name
+                - email
+                - password
+  /api/v1/auth/login:
+    post:
+      summary: 'Exchange credentials for an access token.'
+      operationId: exchangeCredentialsForAnAccessToken
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: gbailey@example.net
+                password:
+                  type: string
+                  description: ''
+                  example: '|]|{+-'
+              required:
+                - email
+                - password
+  /api/v1/auth/me:
+    get:
+      summary: 'Return the authenticated user.'
+      operationId: returnTheAuthenticatedUser
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+  /api/v1/auth/refresh:
+    post:
+      summary: 'Revoke the current token and issue a replacement.'
+      operationId: revokeTheCurrentTokenAndIssueAReplacement
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+  /api/v1/auth/logout:
+    post:
+      summary: 'Revoke the current token.'
+      operationId: revokeTheCurrentToken
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Authentication
+  /api/v1/events:
+    get:
+      summary: 'List every event.'
+      operationId: listEveryEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Events
+    post:
+      summary: 'Create a new event for the authenticated user.'
+      operationId: createANewEventForTheAuthenticatedUser
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                description:
+                  type: string
+                  description: 'Must not be greater than 5000 characters.'
+                  example: 'Et animi quos velit et fugiat.'
+                  nullable: true
+                location:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: d
+                starts_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+                status:
+                  type: string
+                  description: ''
+                  example: completed
+                  enum:
+                    - draft
+                    - published
+                    - completed
+                    - cancelled
+                budget:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 9999999999.'
+                  example: 5
+              required:
+                - name
+                - location
+                - starts_at
+                - budget
+  '/api/v1/events/{id}':
+    get:
+      summary: 'Show a single event.'
+      operationId: showASingleEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Events
+    put:
+      summary: "Replace an event's mutable fields."
+      operationId: replaceAnEventsMutableFields
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                description:
+                  type: string
+                  description: 'Must not be greater than 5000 characters.'
+                  example: 'Et animi quos velit et fugiat.'
+                  nullable: true
+                location:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: d
+                starts_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+                status:
+                  type: string
+                  description: ''
+                  example: published
+                  enum:
+                    - draft
+                    - published
+                    - completed
+                    - cancelled
+                budget:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 9999999999.'
+                  example: 5
+              required:
+                - name
+                - location
+                - starts_at
+                - status
+                - budget
+    delete:
+      summary: 'Delete an event and everything that belongs to it.'
+      operationId: deleteAnEventAndEverythingThatBelongsToIt
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Events
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}':
+    patch:
+      summary: "Replace an event's mutable fields."
+      operationId: replaceAnEventsMutableFields
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Events
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                description:
+                  type: string
+                  description: 'Must not be greater than 5000 characters.'
+                  example: 'Et animi quos velit et fugiat.'
+                  nullable: true
+                location:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: d
+                starts_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+                status:
+                  type: string
+                  description: ''
+                  example: completed
+                  enum:
+                    - draft
+                    - published
+                    - completed
+                    - cancelled
+                budget:
+                  type: number
+                  description: 'Must be at least 0. Must not be greater than 9999999999.'
+                  example: 5
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}/guests':
+    get:
+      summary: 'List the guest list for an event.'
+      operationId: listTheGuestListForAnEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Guests
+    post:
+      summary: "Add a guest to the event's guest list."
+      operationId: addAGuestToTheEventsGuestList
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Guests
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                  nullable: true
+                phone:
+                  type: string
+                  description: 'Must not be greater than 30 characters.'
+                  example: i
+                  nullable: true
+                rsvp_status:
+                  type: string
+                  description: ''
+                  example: invited
+                  enum:
+                    - invited
+                    - accepted
+                    - declined
+                    - maybe
+                party_size:
+                  type: integer
+                  description: 'Must be at least 1. Must not be greater than 20.'
+                  example: 13
+                responded_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+                  nullable: true
+              required:
+                - name
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}/guests/{id}':
+    get:
+      summary: "Show a guest from an event's guest list."
+      operationId: showAGuestFromAnEventsGuestList
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Guests
+    put:
+      summary: "Replace a guest's mutable fields."
+      operationId: replaceAGuestsMutableFields
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Guests
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                  nullable: true
+                phone:
+                  type: string
+                  description: 'Must not be greater than 30 characters.'
+                  example: i
+                  nullable: true
+                rsvp_status:
+                  type: string
+                  description: ''
+                  example: accepted
+                  enum:
+                    - invited
+                    - accepted
+                    - declined
+                    - maybe
+                party_size:
+                  type: integer
+                  description: 'Must be at least 1. Must not be greater than 20.'
+                  example: 13
+                responded_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+                  nullable: true
+              required:
+                - name
+                - rsvp_status
+    delete:
+      summary: 'Remove a guest from the event.'
+      operationId: removeAGuestFromTheEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Guests
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The ID of the guest.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}/guests/{guest_id}':
+    patch:
+      summary: "Replace a guest's mutable fields."
+      operationId: replaceAGuestsMutableFields
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Guests
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                  nullable: true
+                phone:
+                  type: string
+                  description: 'Must not be greater than 30 characters.'
+                  example: i
+                  nullable: true
+                rsvp_status:
+                  type: string
+                  description: ''
+                  example: invited
+                  enum:
+                    - invited
+                    - accepted
+                    - declined
+                    - maybe
+                party_size:
+                  type: integer
+                  description: 'Must be at least 1. Must not be greater than 20.'
+                  example: 13
+                responded_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+                  nullable: true
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: guest_id
+        description: 'The ID of the guest.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}/expenses':
+    get:
+      summary: 'List the expenses recorded for an event.'
+      operationId: listTheExpensesRecordedForAnEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Expenses
+    post:
+      summary: 'Record an expense for the event.'
+      operationId: recordAnExpenseForTheEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Expenses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                description:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'Et animi quos velit et fugiat.'
+                amount:
+                  type: number
+                  description: 'Must be at least 0.01. Must not be greater than 9999999999.'
+                  example: 1
+                incurred_on:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+              required:
+                - category
+                - description
+                - amount
+                - incurred_on
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}/expenses/{id}':
+    get:
+      summary: 'Show a single expense for an event.'
+      operationId: showASingleExpenseForAnEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Expenses
+    put:
+      summary: "Replace an expense's mutable fields."
+      operationId: replaceAnExpensesMutableFields
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Expenses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                description:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'Et animi quos velit et fugiat.'
+                amount:
+                  type: number
+                  description: 'Must be at least 0.01. Must not be greater than 9999999999.'
+                  example: 1
+                incurred_on:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+              required:
+                - category
+                - description
+                - amount
+                - incurred_on
+    delete:
+      summary: 'Remove an expense from the event.'
+      operationId: removeAnExpenseFromTheEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Expenses
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The ID of the expense.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}/expenses/{expense_id}':
+    patch:
+      summary: "Replace an expense's mutable fields."
+      operationId: replaceAnExpensesMutableFields
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Expenses
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                description:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'Et animi quos velit et fugiat.'
+                amount:
+                  type: number
+                  description: 'Must be at least 0.01. Must not be greater than 9999999999.'
+                  example: 1
+                incurred_on:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: expense_id
+        description: 'The ID of the expense.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}/contributions':
+    get:
+      summary: 'List the contributions collected for an event.'
+      operationId: listTheContributionsCollectedForAnEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Contributions
+    post:
+      summary: 'Record a contribution for the event.'
+      operationId: recordAContributionForTheEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Contributions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                guest_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                contributor_name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'n'
+                amount:
+                  type: number
+                  description: 'Must be at least 0.01. Must not be greater than 9999999999.'
+                  example: 7
+                method:
+                  type: string
+                  description: ''
+                  example: other
+                  enum:
+                    - cash
+                    - gcash
+                    - bank
+                    - other
+                received_on:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+              required:
+                - contributor_name
+                - amount
+                - method
+                - received_on
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}/contributions/{id}':
+    get:
+      summary: 'Show a single contribution for an event.'
+      operationId: showASingleContributionForAnEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Contributions
+    put:
+      summary: "Replace a contribution's mutable fields."
+      operationId: replaceAContributionsMutableFields
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Contributions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                guest_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                contributor_name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'n'
+                amount:
+                  type: number
+                  description: 'Must be at least 0.01. Must not be greater than 9999999999.'
+                  example: 7
+                method:
+                  type: string
+                  description: ''
+                  example: gcash
+                  enum:
+                    - cash
+                    - gcash
+                    - bank
+                    - other
+                received_on:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+              required:
+                - contributor_name
+                - amount
+                - method
+                - received_on
+    delete:
+      summary: 'Remove a contribution from the event.'
+      operationId: removeAContributionFromTheEvent
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Contributions
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The ID of the contribution.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/events/{event_id}/contributions/{contribution_id}':
+    patch:
+      summary: "Replace a contribution's mutable fields."
+      operationId: replaceAContributionsMutableFields
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Contributions
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                guest_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                  nullable: true
+                contributor_name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'n'
+                amount:
+                  type: number
+                  description: 'Must be at least 0.01. Must not be greater than 9999999999.'
+                  example: 7
+                method:
+                  type: string
+                  description: ''
+                  example: cash
+                  enum:
+                    - cash
+                    - gcash
+                    - bank
+                    - other
+                received_on:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-12-01T17:15:08'
+    parameters:
+      -
+        in: path
+        name: event_id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: contribution_id
+        description: 'The ID of the contribution.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/users/{user_id}/events':
+    get:
+      summary: 'List the events belonging to a user.'
+      operationId: listTheEventsBelongingToAUser
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Users
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/users/{user_id}/events/{id}':
+    get:
+      summary: "Show one of a user's events."
+      operationId: showOneOfAUsersEvents
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Users
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The ID of the event.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/users:
+    get:
+      summary: 'List accounts.'
+      operationId: listAccounts
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Users
+    post:
+      summary: 'Create an account.'
+      operationId: createAnAccount
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                password:
+                  type: string
+                  description: ''
+                  example: architecto
+                role:
+                  type: string
+                  description: ''
+                  example: viewer
+                  enum:
+                    - admin
+                    - organizer
+                    - staff
+                    - viewer
+              required:
+                - name
+                - email
+                - password
+                - role
+  '/api/v1/users/{id}':
+    get:
+      summary: 'Show an account.'
+      operationId: showAnAccount
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Users
+    put:
+      summary: "Replace an account's mutable fields."
+      operationId: replaceAnAccountsMutableFields
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: b
+                email:
+                  type: string
+                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
+                  example: zbailey@example.net
+                password:
+                  type: string
+                  description: ''
+                  example: null
+                  nullable: true
+                role:
+                  type: string
+                  description: ''
+                  example: organizer
+                  enum:
+                    - admin
+                    - organizer
+                    - staff
+                    - viewer
+              required:
+                - name
+                - email
+                - role
+    delete:
+      summary: 'Delete an account.'
+      operationId: deleteAnAccount
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Users
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the user.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/ping:
+    get:
+      summary: ''
+      operationId: getApiV1Ping
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'RSVP Finance API is running.'
+                  data:
+                    status: ok
+                    version: v1
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'RSVP Finance API is running.'
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        example: ok
+                      version:
+                        type: string
+                        example: v1
+      tags:
+        - Endpoints

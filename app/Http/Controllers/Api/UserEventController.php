@@ -11,7 +11,9 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Knuckles\Scribe\Attributes\Group;
 
+#[Group('Users', 'Administrator-only account management and role assignment.')]
 class UserEventController extends Controller
 {
     /**

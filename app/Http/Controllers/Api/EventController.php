@@ -14,7 +14,9 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Knuckles\Scribe\Attributes\Group;
 
+#[Group('Events', 'Create and browse RSVP events, budgets, and finance summaries.')]
 class EventController extends Controller
 {
     /**
