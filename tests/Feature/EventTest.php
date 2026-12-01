@@ -61,6 +61,19 @@ class EventTest extends TestCase
             ->assertJsonMissingPath('data.organizer.password');
     }
 
+    public function test_event_lists_omit_descriptions_and_other_organizer_emails(): void
+    {
+        $owner = User::factory()->create();
+        $viewer = User::factory()->create();
+        Event::factory()->for($owner)->create();
+
+        $this->actingAs($viewer, 'jwt')
+            ->getJson('/api/v1/events')
+            ->assertOk()
+            ->assertJsonMissingPath('data.0.description')
+            ->assertJsonMissingPath('data.0.organizer.email');
+    }
+
     public function test_a_single_event_can_be_shown(): void
     {
         $event = Event::factory()->create();

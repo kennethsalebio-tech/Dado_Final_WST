@@ -21,7 +21,10 @@ class EventResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'description' => $this->description,
+            'description' => $this->when(
+                $request->routeIs('events.show'),
+                $this->description,
+            ),
             'location' => $this->location,
             'starts_at' => $this->starts_at->toIso8601String(),
             'status' => $this->status->value,

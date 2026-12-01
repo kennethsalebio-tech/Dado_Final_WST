@@ -21,6 +21,7 @@ class AuthTest extends TestCase
 
         $response->assertCreated()
             ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.email', 'maria@example.com')
             ->assertJsonStructure([
                 'data' => [
                     'user' => ['id', 'name', 'email'],

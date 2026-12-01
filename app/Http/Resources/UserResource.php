@@ -21,7 +21,10 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'email' => $this->email,
+            'email' => $this->when(
+                $request->user()?->id === $this->id || $request->routeIs('auth.*'),
+                $this->email,
+            ),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
