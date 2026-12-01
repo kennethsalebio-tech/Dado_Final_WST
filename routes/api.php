@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Responses\ApiResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix(config('api.version'))->group(function () {
@@ -14,9 +14,14 @@ Route::prefix(config('api.version'))->group(function () {
         message: 'RSVP Finance API is running.',
     ));
 
-    Route::apiResource('events', EventController::class)->only(['index', 'show']);
+    Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/login', [AuthController::class, 'login']);
 
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    })->middleware('auth:sanctum');
+    Route::middleware('auth:jwt')->group(function () {
+        Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::post('/auth/refresh', [AuthController::class, 'refresh']);
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+        Route::apiResource('events', EventController::class)->only(['index', 'show']);
+    });
 });
