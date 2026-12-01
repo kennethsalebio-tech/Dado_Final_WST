@@ -3,6 +3,7 @@
 namespace App\Http\Responses;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final class ApiResponse
 {
@@ -26,6 +27,22 @@ final class ApiResponse
         }
 
         return response()->json($payload, $status);
+    }
+
+    /**
+     * Build a paginated success response.
+     */
+    public static function paginated(
+        LengthAwarePaginator $paginator,
+        mixed $data,
+        string $message = 'OK',
+    ): JsonResponse {
+        return self::success($data, $message, meta: [
+            'current_page' => $paginator->currentPage(),
+            'per_page' => $paginator->perPage(),
+            'last_page' => $paginator->lastPage(),
+            'total' => $paginator->total(),
+        ]);
     }
 
     /**

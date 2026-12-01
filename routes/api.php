@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ContributionController;
 use App\Http\Controllers\Api\EventController;
+use App\Http\Controllers\Api\ExpenseController;
+use App\Http\Controllers\Api\GuestController;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Support\Facades\Route;
 
@@ -23,5 +26,17 @@ Route::prefix(config('api.version'))->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
         Route::apiResource('events', EventController::class)->only(['index', 'show']);
+
+        Route::apiResource('events.guests', GuestController::class)
+            ->only(['index', 'show'])
+            ->scoped();
+
+        Route::apiResource('events.expenses', ExpenseController::class)
+            ->only(['index', 'show'])
+            ->scoped();
+
+        Route::apiResource('events.contributions', ContributionController::class)
+            ->only(['index', 'show'])
+            ->scoped();
     });
 });

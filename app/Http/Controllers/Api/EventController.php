@@ -40,15 +40,10 @@ class EventController extends Controller
 
         $events = $query->orderBy('starts_at')->paginate(15);
 
-        return ApiResponse::success(
+        return ApiResponse::paginated(
+            $events,
             EventResource::collection($events->getCollection()),
             'Events retrieved.',
-            meta: [
-                'current_page' => $events->currentPage(),
-                'per_page' => $events->perPage(),
-                'last_page' => $events->lastPage(),
-                'total' => $events->total(),
-            ],
         );
     }
 
