@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\EventStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Queries\EventFilter;
 use App\Http\Queries\SortQuery;
+use App\Http\Requests\StoreEventRequest;
 use App\Http\Resources\EventResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
@@ -54,6 +56,20 @@ class EventController extends Controller
             EventResource::collection($events->getCollection()),
             'Events retrieved.',
         );
+    }
+
+    /**
+     * Create a new event for the authenticated user.
+     */
+    public function store(StoreEventRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        $data['status'] ??= EventStatus::Draft->value;
+
+        $event = $request->user()->events()->create($data);
+        $event->load('user');
+
+        return ApiResponse::success(new EventResource($event), 'Event created.', 201);
     }
 
     /**

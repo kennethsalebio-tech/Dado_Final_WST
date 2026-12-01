@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\RsvpStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Queries\SortQuery;
+use App\Http\Requests\StoreGuestRequest;
 use App\Http\Resources\GuestResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use App\Models\Guest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class GuestController extends Controller
 {
@@ -38,10 +41,36 @@ class GuestController extends Controller
     }
 
     /**
+     * Add a guest to the event's guest list.
+     */
+    public function store(StoreGuestRequest $request, Event $event): JsonResponse
+    {
+        $this->ensureOwnedBy($event, $request);
+
+        $data = $request->validated();
+
+        if (
+            ($data['rsvp_status'] ?? RsvpStatus::Invited->value) !== RsvpStatus::Invited->value
+            && empty($data['responded_at'])
+        ) {
+            $data['responded_at'] = now();
+        }
+
+        $guest = $event->guests()->create($data);
+
+        return ApiResponse::success(new GuestResource($guest), 'Guest created.', 201);
+    }
+
+    /**
      * Show a guest from an event's guest list.
      */
     public function show(Event $event, Guest $guest): JsonResponse
     {
         return ApiResponse::success(new GuestResource($guest), 'Guest retrieved.');
+    }
+
+    private function ensureOwnedBy(Event $event, Request $request): void
+    {
+        abort_unless($event->user_id === $request->user()->id, 403);
     }
 }

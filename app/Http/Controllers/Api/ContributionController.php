@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Queries\SortQuery;
+use App\Http\Requests\StoreContributionRequest;
 use App\Http\Resources\ContributionResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Contribution;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ContributionController extends Controller
 {
@@ -37,6 +39,19 @@ class ContributionController extends Controller
     }
 
     /**
+     * Record a contribution for the event.
+     */
+    public function store(StoreContributionRequest $request, Event $event): JsonResponse
+    {
+        $this->ensureOwnedBy($event, $request);
+
+        $contribution = $event->contributions()->create($request->validated());
+        $contribution->load('guest');
+
+        return ApiResponse::success(new ContributionResource($contribution), 'Contribution recorded.', 201);
+    }
+
+    /**
      * Show a single contribution for an event.
      */
     public function show(Event $event, Contribution $contribution): JsonResponse
@@ -44,5 +59,10 @@ class ContributionController extends Controller
         $contribution->load('guest');
 
         return ApiResponse::success(new ContributionResource($contribution), 'Contribution retrieved.');
+    }
+
+    private function ensureOwnedBy(Event $event, Request $request): void
+    {
+        abort_unless($event->user_id === $request->user()->id, 403);
     }
 }

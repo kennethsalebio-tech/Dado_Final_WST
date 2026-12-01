@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Queries\SortQuery;
+use App\Http\Requests\StoreExpenseRequest;
 use App\Http\Resources\ExpenseResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Event;
 use App\Models\Expense;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
 {
@@ -37,6 +39,23 @@ class ExpenseController extends Controller
     }
 
     /**
+     * Record an expense for the event.
+     */
+    public function store(StoreExpenseRequest $request, Event $event): JsonResponse
+    {
+        $this->ensureOwnedBy($event, $request);
+
+        $expense = $event->expenses()->create([
+            ...$request->validated(),
+            'user_id' => $request->user()->id,
+        ]);
+
+        $expense->load('user');
+
+        return ApiResponse::success(new ExpenseResource($expense), 'Expense recorded.', 201);
+    }
+
+    /**
      * Show a single expense for an event.
      */
     public function show(Event $event, Expense $expense): JsonResponse
@@ -44,5 +63,10 @@ class ExpenseController extends Controller
         $expense->load('user');
 
         return ApiResponse::success(new ExpenseResource($expense), 'Expense retrieved.');
+    }
+
+    private function ensureOwnedBy(Event $event, Request $request): void
+    {
+        abort_unless($event->user_id === $request->user()->id, 403);
     }
 }

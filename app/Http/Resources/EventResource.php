@@ -22,7 +22,7 @@ class EventResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->when(
-                $request->routeIs('events.show'),
+                ! $request->routeIs('events.index'),
                 $this->description,
             ),
             'location' => $this->location,
